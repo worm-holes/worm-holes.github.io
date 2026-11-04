@@ -1,0 +1,71 @@
+# Godot 4+ specific
+.godot/
+/android/
+
+# macOS
+.DS_Store
+
+# Exports
+/build/
+*.exe
+*.pck
+
+# Art intermediates (regenerable / large source archives)
+art-source/bakes/
+*.zip
+
+# 音效源素材包（Sonniss GDC bundle 等，巨大，不入库；只把挑好的成品放进 audio/）
+art/Sonniss*/
+
+# 卡牌 MJ 全分辨率原图备份（巨大；游戏用的是 art/cards/ 里压到 512 的版本）
+art-source/cards-fullres/
+
+# 抠图前的 MJ 原图备份（敌人/圣物/状态，巨大；游戏用的是 art/ 里抠好的透明 PNG）
+art-source/*-raw/
+
+# 生成的 PDF（可由 md 重新导出，不入库）
+design-docs/*.pdf
+design-docs/*.png
+
+# 卡面预览截图（tools/card_preview.gd 生成，不入库）
+card_preview.png
+
+art-source/consumables-fullres/
+
+# 自渲染验证截图（tools/*.gd 生成的临时 PNG，统一丢进 shots/，不入库）
+/shots/
+# 兜底：根目录任何 *_shot.png / shot_*.png 临时截图
+# （必须锚定根目录：不带 / 会误伤 art/cards/finishing_shot.png.import 这类正式资产）
+/*_shot.png
+/*_shot.png.import
+/shot_*.png
+/shot_*.png.import
+
+# 音效试听候选（从 Sonniss 挑出，本地试听用，选定后再处理成成品）
+audio/sfx/_candidates/
+
+# 从 Freesound 等下载的待处理原始音(处理成成品后可删)
+audio/sfx/_incoming/
+
+# 像素特效原始包（大；从里面挑出的成品在 art/effects/<类>.png）
+art/effects/Super Pixel Effects*/
+art/effects/*.zip
+art/effects/Effect and FX Pixel*/
+.wrangler/
+
+# MagusVFX 原始包（许可禁止再分发；成品由 tools/bake_vfx.py 烘焙进 art/effects/）
+art-source/vfx/
+tools/i18n_missing.txt
+
+# 2026-10-15：平衡 / 研究实验的原始样本、输入包、日志与截图只留本机，不入库（每轮上百 MB）。
+# 入库的只有 summary.json / manifest.json / report.html / verification.json 这类可读结论。
+design-docs/**/*.jsonl.gz
+design-docs/**/*.jsonl
+design-docs/**/*.zip
+design-docs/**/checks/
+design-docs/**/screenshots/
+design-docs/**/*.png
+design-docs/**/*.log
+design-docs/**/matrix/
+design-docs/**/matrix-before/
+design-docs/**/parity-before/
