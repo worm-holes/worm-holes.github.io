@@ -1,0 +1,67 @@
+# 同步 fork：worm-holes/gate <- hezhanleiok/gate
+#
+# 说明：本 workflow 运行在 worm-holes/worm-holes.github.io 仓库中，
+# 通过 FORK_SYNC_TOKEN（fine-grained PAT）跨仓库同步 worm-holes/gate。
+# 若想改为在 worm-holes/gate 仓库内直接运行（无需 PAT），
+# 删掉 checkout 的 repository / token 两行即可。
+name: Sync fork worm-holes/gate
+
+on:
+  schedule:
+    # 每天 UTC 00:00（北京时间 08:00）触发。
+    # cron 为 UTC 时间，格式：分 时 日 月 周，改这里即可调整每天触发的时间。
+    - cron: "0 0 * * *"
+    # 智能模式：取消下一行注释后每小时检查一次上游，有更新才同步。
+    # GitHub 没有“上游仓库更新”的原生事件，轮询 + SHA 比对是最接近实时的方案；
+    # 上游无变化时比对步骤会直接退出，几乎不消耗 Actions 额度。
+    # - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-gate-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v5
+        with:
+          repository: worm-holes/gate
+          ref: main
+          fetch-depth: 0
+
+      - name: Compare fork with upstream
+        id: compare
+        run: |
+          git remote add upstream https://github.com/hezhanleiok/gate.git
+          git fetch upstream main
+          UPSTREAM_SHA="$(git rev-parse upstream/main)"
+          LOCAL_SHA="$(git rev-parse HEAD)"
+          {
+            echo "upstream=${UPSTREAM_SHA}"
+            echo "local=${LOCAL_SHA}"
+          } >> "$GITHUB_OUTPUT"
+          if [ "${UPSTREAM_SHA}" = "${LOCAL_SHA}" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::上游没有新提交（${LOCAL_SHA}），跳过同步。"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::检测到上游更新：${LOCAL_SHA} -> ${UPSTREAM_SHA}"
+          fi
+
+      - name: Merge upstream into fork
+        if: steps.compare.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --ff-only upstream/main || git merge --no-edit upstream/main
+          git push origin main
+
+      - name: Keep repository active
+        if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
+        uses: worm-holes/keep-gh-ci-active-action@main
